@@ -5,6 +5,8 @@ import { checksum, decode } from '@/lib/tlv'
 /**
  * Parse any EMVCo-compatible QR Code data string
  *
+ * CRC checksum is not validated by default, set `strict` to `true` to validate.
+ *
  * @param payload - QR Code data string from the scanner
  * @param strict - Validate CRC checksum before parsing the entire string
  * @param subTags - Parse TLV Sub-tags (If exists)

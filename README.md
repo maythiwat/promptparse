@@ -1,4 +1,6 @@
-![PromptParse](https://github.com/maythiwat/promptparse/assets/23092256/889e8f80-b1b3-44b2-ace5-ffbbce6e673b)
+<a href="https://oss.maythiwat.com/promptparse">
+  <img src="https://github.com/maythiwat/promptparse/assets/23092256/889e8f80-b1b3-44b2-ace5-ffbbce6e673b" alt="PromptParse">
+</a>
 
 # PromptParse [![npm version](https://badge.fury.io/js/promptparse.svg)](https://badge.fury.io/js/promptparse)
 
@@ -43,10 +45,42 @@ const data = [
 withCrcTag(encode(data), '63') // Returns '000201010211...'
 ```
 
+### Generate PromptPay AnyID QR
+
+```ts
+import { anyId } from 'promptparse/generate'
+import { renderSVG } from 'uqr'
+
+const payload = anyId({
+  type: 'MSISDN', // or 'NATID', 'EWALLETID'
+  target: '08xxxxxxxx',
+  amount: 100.0, // optional
+})
+
+// Create QR Code image from payload (use any QR Code library you like)
+const svg = renderSVG(payload)
+```
+
+### Generate TrueMoney QR
+
+```ts
+import { trueMoney } from 'promptparse/generate'
+import { renderSVG } from 'uqr'
+
+const payload = trueMoney({
+  mobileNo: '08xxxxxxxx',
+  amount: 10.0, // optional
+  message: 'Hello World!', // optional
+})
+
+const svg = renderSVG(payload)
+```
+
 ### Generate PromptPay Bill Payment QR
 
 ```ts
 import { billPayment } from 'promptparse/generate'
+import { renderSVG } from 'uqr'
 
 const payload = billPayment({
   billerId: '1xxxxxxxxxxxx',
@@ -54,7 +88,7 @@ const payload = billPayment({
   ref1: 'INV12345',
 })
 
-// TODO: Create QR Code from payload
+const svg = renderSVG(payload)
 ```
 
 ### Validate & extract data from Slip Verify QR
@@ -70,13 +104,14 @@ if (!data) {
 
 const { sendingBank, transRef } = data
 
-// TODO: Inquiry transaction from Bank Open API
+// Use these values to inquiry transaction from Bank Open API
 ```
 
 ### Convert BOT Barcode to PromptPay QR Tag 30 (Bill Payment)
 
 ```ts
 import { parseBarcode } from 'promptparse'
+import { renderSVG } from 'uqr'
 
 const botBarcode = parseBarcode('|310109999999901\r...')
 
@@ -86,7 +121,7 @@ if (!botBarcode) {
 
 const payload = botBarcode.toQrTag30()
 
-// TODO: Create QR Code from payload
+const svg = renderSVG(payload)
 ```
 
 ### Use on browser via CDN
@@ -121,6 +156,7 @@ const payload = botBarcode.toQrTag30()
 ## See also
 
 - [phoomin2012/promptparse-php](https://github.com/phoomin2012/promptparse-php) PromptParse port for PHP
+- [ttwrpz/promptparse-rs](https://github.com/ttwrpz/promptparse-rs) PromptParse port for Rust
 
 ## License
 

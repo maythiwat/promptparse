@@ -7,10 +7,10 @@ export interface BillPaymentConfig {
   /** Transaction amount */
   amount?: number
 
-  /** Reference 1 */
+  /** Reference 1 (up to 20 characters, per PromptPay Bill Payment, Tag 30) */
   ref1: string
 
-  /** Reference 2 */
+  /** Reference 2 (up to 20 characters, per PromptPay Bill Payment, Tag 30) */
   ref2?: string
 
   /** (Undocumented) Reference 3 */

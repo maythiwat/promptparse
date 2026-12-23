@@ -3,6 +3,9 @@ import { parse } from '@/lib/parser'
 /**
  * Validate & extract data from Slip Verify QR (for use with Bank Open API)
  *
+ * This only checks the QR Code data, not the transaction itself.
+ * Always inquiry `transRef` with Bank Open API to confirm the payment.
+ *
  * @param payload - QR Code Payload
  * @param crcAutoFix - Attempt to fix bad checksum from bank app
  * @returns Bank code and Transaction reference or null if payload invalid

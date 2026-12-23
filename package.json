@@ -2,6 +2,7 @@
   "name": "promptparse",
   "version": "1.7.1",
   "description": "All-in-one JS library for PromptPay & EMVCo QR Codes",
+  "homepage": "https://oss.maythiwat.com/promptparse",
   "author": "Maythiwat Chomchuen <maythiwat.chom@gmail.com>",
   "license": "MIT",
   "keywords": [
@@ -41,7 +42,8 @@
     }
   },
   "files": [
-    "dist/**/*"
+    "dist/**/*",
+    "AGENTS.md"
   ],
   "scripts": {
     "test": "vitest",
