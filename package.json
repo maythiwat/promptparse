@@ -1,6 +1,6 @@
 {
   "name": "promptparse",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "All-in-one JS library for PromptPay & EMVCo QR Codes",
   "homepage": "https://oss.maythiwat.com/promptparse",
   "author": "Maythiwat Chomchuen <maythiwat.chom@gmail.com>",
