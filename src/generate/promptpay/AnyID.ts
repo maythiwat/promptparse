@@ -32,7 +32,7 @@ export interface AnyIDConfig {
  */
 export function anyId({ type, target, amount }: AnyIDConfig) {
   if (type == 'MSISDN') {
-    target = ('0000000000000' + target.replace(/^0/, '66')).slice(-13)
+    target = target.replace(/\D/g, '').replace(/^(0066|66|0)/, '0066')
   }
 
   const tag29 = encode([

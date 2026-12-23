@@ -14,7 +14,7 @@ export function trueMoneySlipVerify(payload: string) {
   const date = ppqr?.getTagValue('00', '04')
 
   if (
-    ppqr?.getTagValue('00', '00') !== '01' &&
+    ppqr?.getTagValue('00', '00') !== '01' ||
     ppqr?.getTagValue('00', '01') !== '01'
   ) {
     return null

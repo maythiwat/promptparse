@@ -29,6 +29,8 @@ export class EMVCoQR {
   public validate(crcTagId: string) {
     const tags = [...this.tags].filter((f) => f.id != crcTagId)
     const expected = withCrcTag(encode(tags), crcTagId)
-    return this.payload === expected
+    const payload =
+      this.payload.slice(0, -4) + this.payload.slice(-4).toUpperCase()
+    return payload === expected
   }
 }

@@ -7,6 +7,7 @@ import {
   parseBarcode,
   checksum,
   decode,
+  encode,
   tag,
   withCrcTag,
 } from '.'
@@ -61,6 +62,17 @@ test('Generate Any ID with amount', () => {
     }),
   ).toBe(
     '00020101021229370016A0000006770101110113006681222333353037645802TH540530.0063043CAD',
+  )
+})
+
+test('Generate Any ID with country code', () => {
+  const expected = generate.anyId({ type: 'MSISDN', target: '0812223333' })
+
+  expect(generate.anyId({ type: 'MSISDN', target: '+66812223333' })).toBe(
+    expected,
+  )
+  expect(generate.anyId({ type: 'MSISDN', target: '0066812223333' })).toBe(
+    expected,
   )
 })
 
@@ -137,6 +149,16 @@ test('Validate checksum tag', () => {
   ).toBe(true)
 })
 
+test('Validate checksum tag (lowercase)', () => {
+  const payload = generate.trueMoneySlipVerify({
+    eventType: 'P2P',
+    transactionId: '50012345678901',
+    date: '01012026',
+  })
+  expect(parse(payload)?.validate('91')).toBe(true)
+  expect(parse(payload.slice(0, -4) + 'ffff')?.validate('91')).toBe(false)
+})
+
 test('Validate Slip Verify (Valid)', () => {
   expect(
     validate.slipVerify(
@@ -182,6 +204,11 @@ test('Convert BOT Barcode to Bill Payment (Invalid, data loss)', () => {
   expect(
     parseBarcode('|099400016550100\r123456789012\r670429')?.toQrTag30(),
   ).toBeFalsy()
+})
+
+test('Parse BOT Barcode (Invalid, amount is not a number)', () => {
+  expect(parseBarcode('|099999999999990\r111222333444\r\r')).toBeNull()
+  expect(parseBarcode('|099999999999990\r111222333444\r\rabc')).toBeNull()
 })
 
 test('Validate AnyID (MSISDN, no amount)', () => {
@@ -323,4 +350,97 @@ test('Reject strict payload whose last tag is not a 4-character CRC', () => {
 test('Do not attach sub-tags when value is not a valid template', () => {
   const qr = parse('00020101021259080102ABCD')
   expect(qr?.getTag('59')?.subTags).toBeUndefined()
+})
+
+test('Generate BOT Barcode with amount in whole satang', () => {
+  const wrong: number[] = []
+  for (let satang = 1; satang <= 100000; satang++) {
+    const payload = generate.botBarcode({
+      billerId: '099999999999990',
+      ref1: '111222333444',
+      amount: satang / 100,
+    })
+    if (payload !== `|099999999999990\r111222333444\r\r${satang}`) {
+      wrong.push(satang)
+    }
+  }
+  expect(wrong).toEqual([])
+})
+
+test('Generate TrueMoney Slip Verify', () => {
+  expect(
+    generate.trueMoneySlipVerify({
+      eventType: 'P2P',
+      transactionId: '50012345678901',
+      date: '01012026',
+    }),
+  ).toBe('00490002010102010203P2P0314500123456789010408010120269104a64e')
+})
+
+test('Validate TrueMoney Slip Verify (Valid)', () => {
+  expect(
+    validate.trueMoneySlipVerify(
+      '00490002010102010203P2P0314500123456789010408010120269104a64e',
+    ),
+  ).toEqual({
+    eventType: 'P2P',
+    transactionId: '50012345678901',
+    date: '01012026',
+  })
+})
+
+test('Validate TrueMoney Slip Verify (Invalid, only one marker matches)', () => {
+  // Markers only (Tag 00.00 and 00.01), no transaction data
+  const markers = (a: string, b: string) =>
+    withCrcTag(
+      encode([tag('00', encode([tag('00', a), tag('01', b)]))]),
+      '91',
+      false,
+    )
+
+  expect(validate.trueMoneySlipVerify(markers('01', '01'))).not.toBeNull()
+  expect(validate.trueMoneySlipVerify(markers('01', '02'))).toBeNull()
+  expect(validate.trueMoneySlipVerify(markers('02', '01'))).toBeNull()
+})
+
+test('Validate BCEL OneProof (Valid)', () => {
+  const payload = withCrcTag(
+    encode([
+      tag('00', '01'),
+      tag('01', '11'),
+      tag(
+        '33',
+        encode([
+          tag('00', 'BCEL'),
+          tag('03', 'ABCD1234EFGH'),
+          tag('04', '202501010000001'),
+        ]),
+      ),
+    ]),
+    '63',
+  )
+
+  expect(validate.bcelOneProof(payload)).toEqual({
+    ticket: 'ABCD1234EFGH',
+    fccref: '202501010000001',
+  })
+})
+
+test('Validate BCEL OneProof (Invalid, AnyID payload)', () => {
+  expect(
+    validate.bcelOneProof(
+      generate.anyId({ type: 'MSISDN', target: '0812223333' }),
+    ),
+  ).toBeNull()
+})
+
+test('Validate Bill Payment (Invalid, references too long for Tag 30)', () => {
+  expect(
+    validate.billPayment(
+      generate.billPayment({
+        billerId: '099999999999990',
+        ref1: 'X'.repeat(57),
+      }),
+    ),
+  ).toBeNull()
 })

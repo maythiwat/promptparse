@@ -29,6 +29,9 @@ export class BOTBarcode {
     }
 
     const [billerId, ref1, ref2, amount] = data
+    if (Number.isNaN(parseInt(amount))) {
+      return null
+    }
 
     return new BOTBarcode(
       billerId,
@@ -40,7 +43,9 @@ export class BOTBarcode {
 
   toString() {
     const { billerId, ref1, ref2, amount } = this
-    const amountStr = amount ? String(Number(amount.toFixed(2)) * 100) : '0'
+    const amountStr = amount
+      ? String(Math.round(Number(amount.toFixed(2)) * 100))
+      : '0'
     return `|${billerId}\r${ref1}\r${ref2 ?? ''}\r${amountStr}`
   }
 

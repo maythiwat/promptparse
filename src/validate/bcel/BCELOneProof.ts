@@ -14,10 +14,10 @@ export function bcelOneProof(payload: string) {
   const fccref = ppqr?.getTagValue('33', '04')
 
   if (
-    ppqr?.getTagValue('00') !== '01' &&
-    ppqr?.getTagValue('01') !== '11' &&
-    ppqr?.getTagValue('33', '00') !== 'BCEL' &&
-    ppqr?.getTagValue('33', '00') !== 'ONEPROOF'
+    ppqr?.getTagValue('00') !== '01' ||
+    ppqr?.getTagValue('01') !== '11' ||
+    (ppqr?.getTagValue('33', '00') !== 'BCEL' &&
+      ppqr?.getTagValue('33', '00') !== 'ONEPROOF')
   ) {
     return null
   }
